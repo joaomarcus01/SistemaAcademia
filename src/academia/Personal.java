@@ -1,10 +1,11 @@
 package academia;
 
 public class Personal extends PessoaAcademia {
-    private String cref; // Registro do profissional
+    private String cref;
 
-    public Personal(String nome, int idade, String cref) {
-        super(nome, idade);
+    // Construtor atualizado
+    public Personal(String nome, String cpf, int idade, String cref) {
+        super(nome, cpf, idade); // Envia o CPF para a mãe
         this.cref = cref;
     }
 
@@ -16,12 +17,11 @@ public class Personal extends PessoaAcademia {
 
     @Override
     public String formatarParaArquivo() {
-        return "Personal;" + getNome() + ";" + getIdade() + ";" + this.cref;
+        return "Personal;" + getNome() + ";" + getCpf() + ";" + getIdade() + ";" + this.cref;
     }
 
     @Override
     public double calcularFinanceiro() {
-        // Personal paga uma taxa de uso do espaço à academia
         return -200.00;
     }
 }

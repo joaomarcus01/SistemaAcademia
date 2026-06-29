@@ -1,30 +1,36 @@
 package academia;
 
 public class Aluno extends PessoaAcademia {
-    private String plano; // Mensal, Trimestral, Anual
+    private String plano;
+    private String temPersonal; // <-- Adicionado! ("S" ou "N")
 
-    public Aluno(String nome, int idade, String plano) {
-        super(nome, idade);
+    // Construtor atualizado recebendo as 5 informações
+    public Aluno(String nome, String cpf, int idade, String plano, String temPersonal) {
+        super(nome, cpf, idade); // Manda nome, cpf e idade pra classe mãe
         this.plano = plano;
+        this.temPersonal = temPersonal;
     }
 
     public String getPlano() { return plano; }
     public void setPlano(String plano) { this.plano = plano; }
+
+    public String getTemPersonal() { return temPersonal; }
+    public void setTemPersonal(String temPersonal) { this.temPersonal = temPersonal; }
 
     @Override
     public String getTipo() { return "Aluno"; }
 
     @Override
     public String formatarParaArquivo() {
-        return "Aluno;" + getNome() + ";" + getIdade() + ";" + this.plano;
+        // Junta tudo com ponto e vírgula para salvar no .txt
+        return "Aluno;" + getNome() + ";" + getCpf() + ";" + getIdade() + ";" + this.plano + ";" + this.temPersonal;
     }
 
     @Override
     public double calcularFinanceiro() {
-        // Exemplo de polimorfismo: Aluno PAGA a academia.
         if (plano.equalsIgnoreCase("Anual")) {
-            return -80.00; // Valor com desconto
+            return -80.00;
         }
-        return -100.00; // Valor mensal padrão
+        return -100.00;
     }
 }

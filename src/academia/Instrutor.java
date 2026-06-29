@@ -1,10 +1,11 @@
 package academia;
 
 public class Instrutor extends PessoaAcademia {
-    private String especialidade; // Musculação, FitDance, etc.
+    private String especialidade;
 
-    public Instrutor(String nome, int idade, String especialidade) {
-        super(nome, idade);
+    // Construtor atualizado
+    public Instrutor(String nome, String cpf, int idade, String especialidade) {
+        super(nome, cpf, idade); // Envia o CPF para a mãe
         this.especialidade = especialidade;
     }
 
@@ -16,12 +17,11 @@ public class Instrutor extends PessoaAcademia {
 
     @Override
     public String formatarParaArquivo() {
-        return "Instrutor;" + getNome() + ";" + getIdade() + ";" + this.especialidade;
+        return "Instrutor;" + getNome() + ";" + getCpf() + ";" + getIdade() + ";" + this.especialidade;
     }
 
     @Override
     public double calcularFinanceiro() {
-        // Instrutor RECEBE da academia
-        return 2500.00; // Salário fixo base
+        return 2500.00;
     }
 }
