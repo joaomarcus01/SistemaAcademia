@@ -2,11 +2,11 @@ package academia;
 
 public class Aluno extends PessoaAcademia {
     private String plano;
-    private String temPersonal; // <-- Adicionado! ("S" ou "N")
+    private String temPersonal;
 
-    // Construtor atualizado recebendo as 5 informações
+
     public Aluno(String nome, String cpf, int idade, String plano, String temPersonal) {
-        super(nome, cpf, idade); // Manda nome, cpf e idade pra classe mãe
+        super(nome, cpf, idade);
         this.plano = plano;
         this.temPersonal = temPersonal;
     }
@@ -22,7 +22,7 @@ public class Aluno extends PessoaAcademia {
 
     @Override
     public String formatarParaArquivo() {
-        // Junta tudo com ponto e vírgula para salvar no .txt
+       
         return "Aluno;" + getNome() + ";" + getCpf() + ";" + getIdade() + ";" + this.plano + ";" + this.temPersonal;
     }
 

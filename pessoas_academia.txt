@@ -1,0 +1,8 @@
+Aluno;Lucas Andradez;23456789012;19;Diária;N
+Aluno;Beatriz Oliveira;34567890123;34;Mensalidade;S
+Instrutor;Carlos Souza;98765432100;30;Musculação
+Instrutor;Patricia Gomes;87654321099;42;Pilates & Yoga
+Personal;Ana Paula;55555555555;28;CREF 012345-G/SP
+Personal;Ricardo Mello;44444444444;35;CREF 098765-G/RJ
+Aluno;Savyo Lima;45643453342;44;Quinzena;S
+Instrutor;João Marcus;00100200345;18;321265-G/MA

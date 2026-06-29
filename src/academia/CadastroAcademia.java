@@ -1,46 +1,43 @@
 package academia;
 
-import javax.swing.*; // Importa botões, textos e janelas
-import java.awt.*;    // Importa layouts
-import java.awt.event.*; // Importa os eventos de clique
-import java.io.*;     // Importa as ferramentas de salvar arquivo (BufferedWriter)
-import java.util.ArrayList; // Importa a lista dinâmica
+import javax.swing.*;
+import java.awt.*;   
+import java.awt.event.*; 
+import java.io.*;   
+import java.util.ArrayList; 
 
 public class CadastroAcademia extends JFrame {
 
-    // --- 1. DECLARAÇÃO DOS COMPONENTES (Apenas as variáveis) ---
     private JComboBox<String> comboTipo;
     private JTextField txtNome, txtCpf, txtIdade;
 
-    // Específicos de Aluno
     private JPanel pnlAluno;
     private JComboBox<String> comboPlano;
     private JCheckBox checkPersonal;
 
-    // Específicos dos outros (Instrutor/Personal)
+
     private JPanel pnlExtra;
     private JLabel lblInfoExtra;
     private JTextField txtInfoExtra;
 
-    // Botões e Área de Lista
+   
     private JButton btnCadastrar, btnListar, btnAlterar, btnExcluir, btnSalvar;
     private JTextArea areaLista;
 
-    // O "Banco de Dados" na Memória RAM
     private ArrayList<PessoaAcademia> listaPessoas = new ArrayList<>();
 
-    // --- 2. CONSTRUTOR: MONTA A TELA E DÁ VIDA AOS BOTÕES ---
     public CadastroAcademia() {
         super("GymSys - Sistema de Academia");
-        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS)); // Layout vertical
+        setLayout(new BoxLayout(getContentPane(), BoxLayout.Y_AXIS)); 
 
-        // LINHA 1: Botões
+        // Componentes de Controle superior
         JPanel pnlBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER));
         btnCadastrar = new JButton("Cadastrar");
         btnListar = new JButton("Listar");
         btnAlterar = new JButton("Alterar");
         btnExcluir = new JButton("Excluir");
         btnSalvar = new JButton("Salvar");
+        
         pnlBotoes.add(btnCadastrar);
         pnlBotoes.add(btnListar);
         pnlBotoes.add(btnAlterar);
@@ -48,7 +45,7 @@ public class CadastroAcademia extends JFrame {
         pnlBotoes.add(btnSalvar);
         add(pnlBotoes);
 
-        // LINHA 2: Tipo de Cadastro
+        // Seletor de Tipo
         JPanel pnlTipo = new JPanel(new FlowLayout(FlowLayout.LEFT));
         pnlTipo.add(new JLabel("Tipo de Cadastro:"));
         String[] tipos = {"Aluno", "Instrutor", "Personal"};
@@ -56,14 +53,13 @@ public class CadastroAcademia extends JFrame {
         pnlTipo.add(comboTipo);
         add(pnlTipo);
 
-        // LINHA 3: Nome
+        // Dados de Identificação Comuns
         JPanel pnlNome = new JPanel(new FlowLayout(FlowLayout.LEFT));
         pnlNome.add(new JLabel("Nome:"));
         txtNome = new JTextField(25);
         pnlNome.add(txtNome);
         add(pnlNome);
 
-        // LINHA 4: CPF e Idade
         JPanel pnlCpfIdade = new JPanel(new FlowLayout(FlowLayout.LEFT));
         pnlCpfIdade.add(new JLabel("CPF:"));
         txtCpf = new JTextField(12);
@@ -73,7 +69,7 @@ public class CadastroAcademia extends JFrame {
         pnlCpfIdade.add(txtIdade);
         add(pnlCpfIdade);
 
-        // LINHA 5: Específicos do Aluno (Plano e Personal)
+        // Painel Específico para Alunos
         pnlAluno = new JPanel(new FlowLayout(FlowLayout.LEFT));
         pnlAluno.add(new JLabel("Plano:"));
         String[] planos = {"Diária", "Quinzena", "Mensalidade"};
@@ -83,7 +79,7 @@ public class CadastroAcademia extends JFrame {
         pnlAluno.add(checkPersonal);
         add(pnlAluno);
 
-        // LINHA 6: Específicos de Instrutor/Personal (Especialidade/CREF)
+        // Painel Específico para Profissionais (Instrutor / Personal)
         pnlExtra = new JPanel(new FlowLayout(FlowLayout.LEFT));
         lblInfoExtra = new JLabel("Especialidade / CREF:");
         txtInfoExtra = new JTextField(15);
@@ -91,23 +87,16 @@ public class CadastroAcademia extends JFrame {
         pnlExtra.add(txtInfoExtra);
         add(pnlExtra);
 
-        // Mágica do Layout: Esconde o painel extra no início, pois o padrão é Aluno
         pnlExtra.setVisible(false);
 
-        // Evento: Mudar a caixinha do Tipo altera o que aparece na tela
-        comboTipo.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (comboTipo.getSelectedItem().equals("Aluno")) {
-                    pnlAluno.setVisible(true);
-                    pnlExtra.setVisible(false);
-                } else {
-                    pnlAluno.setVisible(false);
-                    pnlExtra.setVisible(true);
-                }
-            }
+        // Controlador de Visibilidade dos Painéis de acordo com o Tipo
+        comboTipo.addActionListener(e -> {
+            boolean isAluno = comboTipo.getSelectedItem().equals("Aluno");
+            pnlAluno.setVisible(isAluno);
+            pnlExtra.setVisible(!isAluno);
         });
 
-        // LINHA 7: O "Quadrado" de listar
+        // Área de Exibição dos Dados Cadastrados
         JPanel pnlLista = new JPanel(new BorderLayout());
         pnlLista.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
         areaLista = new JTextArea(10, 30);
@@ -115,137 +104,170 @@ public class CadastroAcademia extends JFrame {
         pnlLista.add(new JScrollPane(areaLista), BorderLayout.CENTER);
         add(pnlLista);
 
-        // --- 3. AS AÇÕES DOS BOTÕES (O CÉREBRO DA TELA) ---
+        // Configuração das Ações dos Botões (Listeners)
+        
+        btnCadastrar.addActionListener(e -> {
+            String nome = txtNome.getText().trim();
+            String cpf = txtCpf.getText().trim();
+            String idadeTexto = txtIdade.getText().trim();
 
-        // Ação: Botão Cadastrar (Guarda na Memória)
-        btnCadastrar.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                String nome = txtNome.getText();
-                String cpf = txtCpf.getText();
-                String idadeTexto = txtIdade.getText();
+            if (nome.isEmpty() || cpf.isEmpty() || idadeTexto.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Por favor, preencha todos os campos obrigatórios (Nome, CPF e Idade).");
+                return;
+            }
 
-                // Validação para não cadastrar vazio
-                if (nome.isEmpty() || cpf.isEmpty() || idadeTexto.isEmpty()) {
-                    JOptionPane.showMessageDialog(null, "Preencha Nome, CPF e Idade!");
+            int idade;
+            try {
+                idade = Integer.parseInt(idadeTexto);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "A idade deve ser um número inteiro válido.");
+                return;
+            }
+
+            String tipo = (String) comboTipo.getSelectedItem();
+
+            if ("Aluno".equals(tipo)) {
+                String plano = (String) comboPlano.getSelectedItem();
+                String temPersonal = checkPersonal.isSelected() ? "S" : "N";
+                listaPessoas.add(new Aluno(nome, cpf, idade, plano, temPersonal));
+            } else if ("Instrutor".equals(tipo)) {
+                String especialidade = txtInfoExtra.getText().trim();
+                listaPessoas.add(new Instrutor(nome, cpf, idade, especialidade));
+            } else if ("Personal".equals(tipo)) {
+                String cref = txtInfoExtra.getText().trim();
+                listaPessoas.add(new Personal(nome, cpf, idade, cref));
+            }
+
+            JOptionPane.showMessageDialog(this, "Cadastro realizado com sucesso!");
+
+            txtNome.setText("");
+            txtCpf.setText("");
+            txtIdade.setText("");
+            txtInfoExtra.setText("");
+            checkPersonal.setSelected(false);
+        });
+
+        btnListar.addActionListener(e -> {
+            areaLista.setText("");
+            for (int i = 0; i < listaPessoas.size(); i++) {
+                PessoaAcademia p = listaPessoas.get(i);
+                areaLista.append(String.format("[%d] %s | Nome: %s | CPF: %s%n", i, p.getTipo(), p.getNome(), p.getCpf()));
+            }
+        });
+
+        btnAlterar.addActionListener(e -> {
+            String idTexto = JOptionPane.showInputDialog(this, "Informe o ID do registro a ser alterado:");
+            if (idTexto == null || idTexto.trim().isEmpty()) return;
+
+            int id;
+            try {
+                id = Integer.parseInt(idTexto.trim());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "O ID informado deve ser um número inteiro válido.");
+                return;
+            }
+
+            if (id >= 0 && id < listaPessoas.size()) {
+                PessoaAcademia p = listaPessoas.get(id);
+
+                String novoNome = JOptionPane.showInputDialog(this, "Novo nome:", p.getNome());
+                if (novoNome == null) return;
+
+                String novoCpf = JOptionPane.showInputDialog(this, "Novo CPF:", p.getCpf());
+                if (novoCpf == null) return;
+
+                String novaIdadeTexto = JOptionPane.showInputDialog(this, "Nova idade:", p.getIdade());
+                if (novaIdadeTexto == null) return;
+
+                int novaIdade;
+                try {
+                    novaIdade = Integer.parseInt(novaIdadeTexto.trim());
+                } catch (NumberFormatException ex) {
+                    JOptionPane.showMessageDialog(this, "A idade informada deve ser um número inteiro válido. Operação cancelada.");
                     return;
                 }
 
-                int idade = Integer.parseInt(idadeTexto);
-                String tipo = (String) comboTipo.getSelectedItem();
+                p.setNome(novoNome);
+                p.setCpf(novoCpf);
+                p.setIdade(novaIdade);
 
-                // Polimorfismo: Criando a pessoa correta e jogando na lista genérica
-                if (tipo.equals("Aluno")) {
-                    String plano = (String) comboPlano.getSelectedItem();
-                    // Converte de booleano para String "S" ou "N" para facilitar salvar depois
-                    String temPersonal = checkPersonal.isSelected() ? "S" : "N";
-                    listaPessoas.add(new Aluno(nome, cpf, idade, plano, temPersonal));
-
-                } else if (tipo.equals("Instrutor")) {
-                    String especialidade = txtInfoExtra.getText();
-                    listaPessoas.add(new Instrutor(nome, cpf, idade, especialidade));
-
-                } else if (tipo.equals("Personal")) {
-                    String cref = txtInfoExtra.getText();
-                    listaPessoas.add(new Personal(nome, cpf, idade, cref));
-                }
-
-                JOptionPane.showMessageDialog(null, "Cadastrado com sucesso!");
-
-                // Limpa os campos após salvar
-                txtNome.setText(""); txtCpf.setText(""); txtIdade.setText(""); txtInfoExtra.setText("");
-                checkPersonal.setSelected(false);
+                JOptionPane.showMessageDialog(this, "Registro atualizado com sucesso!");
+            } else {
+                JOptionPane.showMessageDialog(this, "Registro não encontrado para o ID informado.");
             }
         });
 
-        // Ação: Botão Listar (Puxa da Memória pra Tela)
-        btnListar.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                areaLista.setText(""); // Limpa o quadrado antes de listar tudo de novo
-                for (int i = 0; i < listaPessoas.size(); i++) {
-                    PessoaAcademia p = listaPessoas.get(i);
-                    // O p.getTipo() exige que vc crie esse método abstrato na classe mãe!
-                    areaLista.append("[" + i + "] " + p.getTipo() + " | Nome: " + p.getNome() + " | CPF: " + p.getCpf() + "\n");
-                }
+        btnExcluir.addActionListener(e -> {
+            String idTexto = JOptionPane.showInputDialog(this, "Informe o ID do registro a ser excluído:");
+            if (idTexto == null || idTexto.trim().isEmpty()) return;
+
+            int id;
+            try {
+                id = Integer.parseInt(idTexto.trim());
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "O ID informado deve ser um número inteiro válido.");
+                return;
             }
-        });
-// --- AÇÃO DO BOTÃO ALTERAR ---
-        btnAlterar.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                // 1. Pede o ID de quem vai ser alterado
-                String idTexto = JOptionPane.showInputDialog("Digite o número (ID) da pessoa que deseja alterar:\n(Dica: Clique em Listar para ver os IDs)");
 
-                // Se o usuário clicar em "Cancelar" ou fechar a janela, o código para por aqui
-                if (idTexto == null || idTexto.isEmpty()) return;
-
-                int id = Integer.parseInt(idTexto);
-
-                // 2. Verifica se o ID digitado realmente existe na nossa lista
-                if (id >= 0 && id < listaPessoas.size()) {
-
-                    // Puxa a pessoa da lista para podermos editar
-                    PessoaAcademia p = listaPessoas.get(id);
-
-                    // 3. Abre caixinhas pedindo os novos dados (e já mostra os antigos como sugestão)
-                    String novoNome = JOptionPane.showInputDialog("Novo nome:", p.getNome());
-                    String novoCpf = JOptionPane.showInputDialog("Novo CPF:", p.getCpf());
-
-                    // Como a idade é número, pedimos como texto e depois convertemos
-                    String novaIdadeTexto = JOptionPane.showInputDialog("Nova idade:", String.valueOf(p.getIdade()));
-
-                    // 4. Se o usuário não cancelou nenhuma das caixinhas, nós atualizamos os dados!
-                    if (novoNome != null && novoCpf != null && novaIdadeTexto != null) {
-                        p.setNome(novoNome); // Substitui o nome antigo pelo novo
-                        p.setCpf(novoCpf);   // Substitui o CPF
-                        p.setIdade(Integer.parseInt(novaIdadeTexto)); // Converte e substitui a idade
-
-                        JOptionPane.showMessageDialog(null, "Cadastro alterado com sucesso! Clique em 'Listar' para ver a mudança.");
-                    }
-
-                } else {
-                    // Se digitou um ID que não existe (ex: 99), dá erro
-                    JOptionPane.showMessageDialog(null, "ID inválido! Ninguém foi alterado.");
-                }
-            }
-        });
-        // Ação: Botão Excluir (Remove da Memória pelo ID)
-        btnExcluir.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                String idTexto = JOptionPane.showInputDialog("Digite o número (ID) para excluir:");
-                if (idTexto != null && !idTexto.isEmpty()) {
-                    int id = Integer.parseInt(idTexto);
-                    if (id >= 0 && id < listaPessoas.size()) {
-                        listaPessoas.remove(id);
-                        JOptionPane.showMessageDialog(null, "Excluído com sucesso! Clique em Listar para atualizar.");
-                    } else {
-                        JOptionPane.showMessageDialog(null, "ID inválido!");
-                    }
-                }
+            if (id >= 0 && id < listaPessoas.size()) {
+                listaPessoas.remove(id);
+                JOptionPane.showMessageDialog(this, "Registro excluído com sucesso!");
+            } else {
+                JOptionPane.showMessageDialog(this, "Registro não encontrado para o ID informado.");
             }
         });
 
-        // Ação: Botão Salvar (Grava no HD em pessoas.txt)
-        btnSalvar.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                try {
-                    // Prepara a gravação no arquivo txt
-                    BufferedWriter bw = new BufferedWriter(new FileWriter("pessoas_academia.txt"));
-                    for (PessoaAcademia p : listaPessoas) {
-                        // Exige o método abstrato formatarParaArquivo() na classe mãe
-                        bw.write(p.formatarParaArquivo());
-                        bw.newLine(); // Pula linha
-                    }
-                    bw.close(); // Confirma e fecha o arquivo
-                    JOptionPane.showMessageDialog(null, "Dados salvos no arquivo pessoas_academia.txt com sucesso!");
-                } catch (IOException ex) {
-                    JOptionPane.showMessageDialog(null, "Erro ao salvar o arquivo: " + ex.getMessage());
+        btnSalvar.addActionListener(e -> {
+            try (BufferedWriter bw = new BufferedWriter(new FileWriter("pessoas_academia.txt"))) {
+                for (PessoaAcademia p : listaPessoas) {
+                    bw.write(p.formatarParaArquivo());
+                    bw.newLine();
                 }
+                JOptionPane.showMessageDialog(this, "Dados salvos com sucesso em pessoas_academia.txt!");
+            } catch (IOException ex) {
+                JOptionPane.showMessageDialog(this, "Erro ao salvar o arquivo: " + ex.getMessage());
             }
         });
 
-        // Configurações Finais da Janela
+        // Carga inicial dos dados persistidos
+        carregarDados();
+
+        // Configurações Finais do JFrame
         setSize(520, 500);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setVisible(true);
+    }
+
+    private void carregarDados() {
+        File arquivo = new File("pessoas_academia.txt");
+        if (!arquivo.exists()) {
+            return;
+        }
+        try (BufferedReader br = new BufferedReader(new FileReader(arquivo))) {
+            String linha;
+            while ((linha = br.readLine()) != null) {
+                String[] partes = linha.split(";");
+                if (partes.length < 4) continue;
+                String tipo = partes[0];
+                String nome = partes[1];
+                String cpf = partes[2];
+                int idade = Integer.parseInt(partes[3]);
+
+                if ("Aluno".equals(tipo) && partes.length >= 6) {
+                    String plano = partes[4];
+                    String temPersonal = partes[5];
+                    listaPessoas.add(new Aluno(nome, cpf, idade, plano, temPersonal));
+                } else if ("Instrutor".equals(tipo) && partes.length >= 5) {
+                    String especialidade = partes[4];
+                    listaPessoas.add(new Instrutor(nome, cpf, idade, especialidade));
+                } else if ("Personal".equals(tipo) && partes.length >= 5) {
+                    String cref = partes[4];
+                    listaPessoas.add(new Personal(nome, cpf, idade, cref));
+                }
+            }
+        } catch (IOException | NumberFormatException ex) {
+            System.err.println("Erro ao carregar dados: " + ex.getMessage());
+        }
     }
 }

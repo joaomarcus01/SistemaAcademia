@@ -3,9 +3,9 @@ package academia;
 public class Instrutor extends PessoaAcademia {
     private String especialidade;
 
-    // Construtor atualizado
+
     public Instrutor(String nome, String cpf, int idade, String especialidade) {
-        super(nome, cpf, idade); // Envia o CPF para a mãe
+        super(nome, cpf, idade); 
         this.especialidade = especialidade;
     }
 

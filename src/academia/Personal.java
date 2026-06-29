@@ -3,9 +3,9 @@ package academia;
 public class Personal extends PessoaAcademia {
     private String cref;
 
-    // Construtor atualizado
+  
     public Personal(String nome, String cpf, int idade, String cref) {
-        super(nome, cpf, idade); // Envia o CPF para a mãe
+        super(nome, cpf, idade); 
         this.cref = cref;
     }
 
